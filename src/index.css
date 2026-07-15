@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap');
+
+body {
+  font-family: 'Merriweather', sans-serif;
+  background: radial-gradient(circle at 50% 50%, #f8f9fa 0%, #e9ecef 100%) no-repeat center center fixed;
+  min-height: 100vh;
+}
+
+.transition-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.transition-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.tracking-wider {
+  letter-spacing: 0.08em;
+}
+
+/* Override default #root flex and centering from starter templates */
+#root {
+  width: 100%;
+  margin: 0;
+  border-inline: none;
+  min-height: auto;
+  text-align: left;
+}
