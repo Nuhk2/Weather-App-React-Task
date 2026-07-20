@@ -1,10 +1,41 @@
 import React from 'react';
-import useWeather from './hooks/useWeather';
+import { useSelector, useDispatch } from 'react-redux';
+import { setCity, clearCity } from './store/weatherSlice';
+import { useGetWeatherByCityQuery } from './store/weatherApi';
 import WeatherSearch from './components/WeatherSearch';
 import WeatherDashboard from './components/WeatherDashboard';
 
 export default function App() {
-  const { status, weatherData, errorMessage, fetchWeather, resetWeather } = useWeather();
+  const dispatch = useDispatch();
+  const selectedCity = useSelector((state) => state.weather.selectedCity);
+
+  const {
+    data: weatherData,
+    error: apiError,
+    isFetching,
+    isSuccess
+  } = useGetWeatherByCityQuery(selectedCity, { skip: !selectedCity });
+
+  // Map the RTK Query state to the dashboard expected status
+  const status = selectedCity
+    ? isFetching
+      ? 'loading'
+      : apiError
+      ? 'error'
+      : isSuccess
+      ? 'success'
+      : 'idle'
+    : 'idle';
+
+  const errorMessage = apiError?.message || null;
+
+  const fetchWeather = (cityName) => {
+    dispatch(setCity(cityName));
+  };
+
+  const resetWeather = () => {
+    dispatch(clearCity());
+  };
 
   return (
     <div className="container py-5 d-flex flex-column justify-content-between min-vh-100" style={{ maxWidth: '680px' }}>
@@ -52,7 +83,7 @@ export default function App() {
       {/* Footer Block */}
       <footer className="text-center text-muted mt-5 pt-4 border-top">
         <small className="d-block mb-1">
-          Developed in React with zero external state libraries.
+          Developed in React with Redux Toolkit and RTK Query.
         </small>
         <small className="text-muted-50">
           Source: <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer" className="text-decoration-none fw-semibold">Open-Meteo API</a>.
