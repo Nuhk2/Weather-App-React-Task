@@ -5,6 +5,8 @@ import { useGetWeatherByCityQuery } from '../store/weatherApi';
 import WeatherSearch from '../components/WeatherSearch';
 import WeatherDashboard from '../components/WeatherDashboard';
 
+const PRESET_CITIES = ['London', 'Tokyo', 'New York', 'Paris', 'Sydney', 'Dubai'];
+
 export default function HomePage() {
   const dispatch = useDispatch();
   const selectedCity = useSelector((state) => state.weather.selectedCity);
@@ -37,43 +39,67 @@ export default function HomePage() {
   };
 
   return (
-    <div className="container py-5 d-flex flex-column justify-content-between min-vh-100" style={{ maxWidth: '680px' }}>
-      <div>
-        <header className="text-center mb-5 mt-2">
-          <div className="d-inline-flex align-items-center justify-content-center bg-dark text-white p-3 rounded shadow mb-3">
-            <i className="bi bi-cloud-sun fs-2"></i>
-          </div>
-          <h1 className="display-5 fw-normal text-dark mb-1">Weather App</h1>
-          <p className="lead text-muted fs-6">Atmospheric telemetry dashboard powered by Open-Meteo.</p>
-        </header>
+    <div className="py-2" style={{ maxWidth: '960px', margin: '0 auto' }}>
+      {/* Hero Intro */}
+      <div className="text-center mb-4 pb-2">
+        <span
+          className="badge rounded-pill font-mono mb-2 px-3 py-1.5"
+          style={{
+            background: 'var(--pastel-indigo-bg)',
+            color: 'var(--pastel-indigo-text)',
+            border: '1px solid var(--pastel-indigo-border)',
+            fontSize: '0.8rem',
+            fontWeight: 600,
+          }}
+        >
+          <i className="bi bi-broadcast me-1"></i> SATELLITE NETWORK ACTIVE
+        </span>
+        <h2 className="display-5 fw-extrabold mb-2" style={{ color: 'var(--text-primary)' }}>
+          Global Weather <span className="gradient-text">Telemetry</span>
+        </h2>
+        <p className="mx-auto mb-3" style={{ maxWidth: '560px', fontSize: '1rem', color: 'var(--text-secondary)' }}>
+          Stream real-time atmospheric readings, wind velocity, and humidity directly from Open-Meteo sensors worldwide.
+        </p>
 
-        <main>
-          <WeatherSearch status={status} onSearch={fetchWeather} />
-
-          <WeatherDashboard status={status} weatherData={weatherData} errorMessage={errorMessage} />
-
-          {status === 'success' && (
-            <div className="text-center mt-4">
-              <button
-                type="button"
-                id="reset-dashboard-button"
-                className="btn btn-outline-secondary btn-sm rounded-pill px-4 shadow-sm"
-                onClick={resetWeather}
-              >
-                <i className="bi bi-arrow-counterclockwise me-1"></i>
-                Clear Dashboard
-              </button>
-            </div>
-          )}
-        </main>
+        {/* Quick Location Preset Chips */}
+        <div className="d-flex flex-wrap align-items-center justify-content-center gap-2 mb-4">
+          <span className="font-mono" style={{ fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-muted)' }}>
+            Quick Presets:
+          </span>
+          {PRESET_CITIES.map((city) => (
+            <button
+              key={city}
+              type="button"
+              className={`preset-chip ${selectedCity?.toLowerCase() === city.toLowerCase() ? 'active' : ''}`}
+              onClick={() => fetchWeather(city)}
+            >
+              <i className="bi bi-geo me-1"></i>
+              {city}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <footer className="text-center text-muted mt-5 pt-4 border-top">
-        <small className="d-block mb-1">Developed in React with Redux Toolkit and RTK Query.</small>
-        <small className="text-muted-50">
-          Source: <a href="https://open-meteo.com" target="_blank" rel="noopener noreferrer" className="text-decoration-none fw-semibold">Open-Meteo API</a>.
-        </small>
-      </footer>
+      {/* Main Search Component */}
+      <WeatherSearch status={status} onSearch={fetchWeather} />
+
+      {/* Weather Dashboard Component */}
+      <WeatherDashboard status={status} weatherData={weatherData} errorMessage={errorMessage} />
+
+      {/* Reset Dashboard Control */}
+      {status === 'success' && (
+        <div className="text-center mt-4 pt-2">
+          <button
+            type="button"
+            id="reset-dashboard-button"
+            className="btn btn-godly-outline px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm"
+            onClick={resetWeather}
+          >
+            <i className="bi bi-arrow-counterclockwise"></i>
+            <span>Clear Telemetry Dashboard</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }

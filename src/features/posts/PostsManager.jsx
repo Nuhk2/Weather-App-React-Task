@@ -128,160 +128,208 @@ export default function PostsManager() {
   }
 
   return (
-    <section className="card border-0 shadow-lg my-4">
-      <div className="card-header bg-dark text-white py-4 px-4">
-        <div className="d-flex flex-column flex-md-row justify-content-between gap-3 align-items-start align-items-md-center">
-          <div>
-            <h2 className="h5 mb-1">Local Posts CRUD</h2>
-            <p className="mb-0 text-white-75">
-              Posts are stored in your browser's local storage. Create, edit, and delete freely — data persists across page reloads.
-            </p>
+    <section className="glass-panel p-4 my-4">
+      {/* Toast / Notification Banner */}
+      {statusMessage && (
+        <div
+          className="alert mb-4 d-flex justify-content-between align-items-center rounded-3 p-3"
+          style={{
+            background:
+              statusType === 'success'
+                ? 'var(--pastel-emerald-bg)'
+                : statusType === 'danger'
+                ? 'var(--pastel-rose-bg)'
+                : 'var(--pastel-indigo-bg)',
+            color:
+              statusType === 'success'
+                ? 'var(--pastel-emerald-text)'
+                : statusType === 'danger'
+                ? 'var(--pastel-rose-text)'
+                : 'var(--pastel-indigo-text)',
+            border:
+              statusType === 'success'
+                ? '1px solid var(--pastel-emerald-border)'
+                : statusType === 'danger'
+                ? '1px solid var(--pastel-rose-border)'
+                : '1px solid var(--pastel-indigo-border)',
+          }}
+          role="alert"
+        >
+          <div className="d-flex align-items-center gap-2 font-mono" style={{ fontSize: '0.875rem', fontWeight: 500 }}>
+            <i className={`bi ${statusType === 'success' ? 'bi-check-circle-fill' : statusType === 'danger' ? 'bi-exclamation-triangle-fill' : 'bi-info-circle-fill'}`}></i>
+            <span>{statusMessage}</span>
           </div>
-          <div className="d-flex flex-wrap gap-2">
-            <span className="badge bg-success py-2 px-3">
-              <i className="me-1">💾</i> Stored Locally
-            </span>
-            <span className="badge bg-primary py-2 px-3">Lazy loaded via Suspense</span>
-          </div>
+          <button
+            type="button"
+            className="btn-close ms-3 flex-shrink-0"
+            aria-label="Dismiss"
+            onClick={() => setStatusMessage('')}
+          />
         </div>
-      </div>
+      )}
 
-      <div className="card-body p-4">
-        <div className="mb-4">
-          {statusMessage && (
-            <div className={`alert alert-${statusType} mb-3 d-flex justify-content-between align-items-start`} role="alert">
-              <span>{statusMessage}</span>
-              <button
-                type="button"
-                className="btn-close ms-3 flex-shrink-0"
-                aria-label="Dismiss"
-                onClick={() => setStatusMessage('')}
-              />
-            </div>
-          )}
-
-          {isError && (
-            <div className="alert alert-danger" role="alert">
-              Failed to seed posts from JSONPlaceholder. You can still create posts manually below.
-            </div>
-          )}
-
-          {fetchError && !isError && (
-            <div className="alert alert-warning" role="alert">
-              {String(fetchError.error || fetchError.status || 'Unknown fetch error')}
-            </div>
-          )}
+      {isError && (
+        <div className="alert mb-4" style={{ background: 'var(--pastel-rose-bg)', color: 'var(--pastel-rose-text)', border: '1px solid var(--pastel-rose-border)' }} role="alert">
+          Failed to seed posts from JSONPlaceholder. You can still create posts manually below.
         </div>
+      )}
 
-        <div className="row g-4">
-          {/* ── Form ── */}
-          <div className="col-12 col-xl-4">
-            <div className="card border-0 shadow-sm h-100">
-              <div className="card-body">
-                <h3 className="h6 mb-3">{selectedPost ? 'Edit Post' : 'Create New Post'}</h3>
+      {fetchError && !isError && (
+        <div className="alert mb-4" style={{ background: 'var(--pastel-amber-bg)', color: 'var(--pastel-amber-text)', border: '1px solid var(--pastel-amber-border)' }} role="alert">
+          {String(fetchError.error || fetchError.status || 'Unknown fetch error')}
+        </div>
+      )}
 
-                <form onSubmit={handleSubmit}>
-                  <div className="mb-3">
-                    <label htmlFor="post-title" className="form-label">Title</label>
-                    <input
-                      id="post-title"
-                      className="form-control"
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      disabled={isBusy}
-                      placeholder="Post title…"
-                    />
-                  </div>
+      <div className="row g-4">
+        {/* ── Form Section ── */}
+        <div className="col-12 col-xl-4">
+          <div className="glass-card p-4 h-100">
+            <div className="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom" style={{ borderColor: 'var(--glass-border)' }}>
+              <h3 className="h6 mb-0 font-mono fw-bold text-uppercase tracking-wider d-flex align-items-center gap-2" style={{ color: 'var(--text-primary)' }}>
+                <i className={`bi ${selectedPost ? 'bi-pencil-square' : 'bi-plus-circle-fill'}`} style={{ color: selectedPost ? '#d97706' : '#6366f1' }}></i>
+                <span>{selectedPost ? 'Edit Post' : 'Create New Post'}</span>
+              </h3>
+              {selectedPost && (
+                <span
+                  className="badge font-mono"
+                  style={{
+                    background: 'var(--pastel-amber-bg)',
+                    color: 'var(--pastel-amber-text)',
+                    border: '1px solid var(--pastel-amber-border)',
+                    fontSize: '0.7rem',
+                  }}
+                >
+                  ID #{selectedPost.id}
+                </span>
+              )}
+            </div>
 
-                  <div className="mb-3">
-                    <label htmlFor="post-body" className="form-label">Body</label>
-                    <textarea
-                      id="post-body"
-                      className="form-control"
-                      value={body}
-                      rows={6}
-                      onChange={(e) => setBody(e.target.value)}
-                      disabled={isBusy}
-                      placeholder="Post body…"
-                    />
-                  </div>
-
-                  <div className="d-flex flex-column flex-sm-row gap-2">
-                    <button type="submit" className="btn btn-primary" disabled={isBusy}>
-                      {selectedPost
-                        ? updateResult.isLoading ? 'Saving…' : 'Save Changes'
-                        : addResult.isLoading ? 'Creating…' : 'Create Post'}
-                    </button>
-                    {selectedPost && (
-                      <button type="button" className="btn btn-outline-secondary" onClick={resetForm} disabled={isBusy}>
-                        Cancel
-                      </button>
-                    )}
-                    <button type="button" className="btn btn-outline-secondary ms-auto" onClick={resetForm} disabled={isBusy}>
-                      Clear
-                    </button>
-                  </div>
-                </form>
+            <form onSubmit={handleSubmit}>
+              <div className="mb-3">
+                <label htmlFor="post-title" className="form-label font-mono" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  POST TITLE
+                </label>
+                <input
+                  id="post-title"
+                  className="form-control glass-input"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  disabled={isBusy}
+                  placeholder="Enter a descriptive title..."
+                />
               </div>
-            </div>
-          </div>
 
-          {/* ── Table ── */}
-          <div className="col-12 col-xl-8">
-            <div className="table-responsive shadow-sm border rounded">
-              <table className="table table-hover align-middle mb-0">
-                <thead className="table-light">
+              <div className="mb-4">
+                <label htmlFor="post-body" className="form-label font-mono" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                  POST CONTENT BODY
+                </label>
+                <textarea
+                  id="post-body"
+                  className="form-control glass-input"
+                  value={body}
+                  rows={6}
+                  onChange={(e) => setBody(e.target.value)}
+                  disabled={isBusy}
+                  placeholder="Type post body content..."
+                />
+              </div>
+
+              <div className="d-flex flex-wrap gap-2">
+                <button type="submit" className="btn btn-godly-primary px-3 py-2 flex-grow-1" disabled={isBusy}>
+                  {selectedPost
+                    ? updateResult.isLoading ? 'Saving…' : 'Save Changes'
+                    : addResult.isLoading ? 'Creating…' : 'Create Post'}
+                </button>
+                {selectedPost && (
+                  <button type="button" className="btn btn-godly-outline px-3 py-2" onClick={resetForm} disabled={isBusy}>
+                    Cancel
+                  </button>
+                )}
+                <button type="button" className="btn btn-godly-outline px-3 py-2" onClick={resetForm} disabled={isBusy}>
+                  Clear
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        {/* ── Table Section ── */}
+        <div className="col-12 col-xl-8">
+          <div className="glass-card overflow-hidden">
+            <div className="table-responsive">
+              <table className="table table-custom align-middle mb-0">
+                <thead>
                   <tr>
-                    <th scope="col" style={{ width: '60px' }}>ID</th>
-                    <th scope="col">Title</th>
+                    <th scope="col" style={{ width: '70px' }} className="ps-4">ID</th>
+                    <th scope="col" style={{ width: '30%' }}>Title</th>
                     <th scope="col">Body</th>
-                    <th scope="col" className="text-end">Actions</th>
+                    <th scope="col" className="text-end pe-4">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {isLoading || isFetching ? (
                     <tr>
                       <td colSpan="4" className="text-center py-5">
-                        <div className="spinner-border text-secondary" role="status">
+                        <div className="spinner-border mb-2" style={{ color: '#6366f1' }} role="status">
                           <span className="visually-hidden">Loading posts…</span>
                         </div>
-                        <div className="mt-2 text-muted">Loading posts…</div>
+                        <div className="font-mono" style={{ color: 'var(--text-secondary)' }}>Fetching posts index…</div>
                       </td>
                     </tr>
                   ) : visiblePosts.length === 0 ? (
                     <tr>
-                      <td colSpan="4" className="text-center py-5 text-muted">
-                        No posts yet. Create one using the form.
+                      <td colSpan="4" className="text-center py-5" style={{ color: 'var(--text-secondary)' }}>
+                        <i className="bi bi-inbox fs-2 d-block mb-2 text-muted"></i>
+                        No posts found in local storage. Create one using the form.
                       </td>
                     </tr>
                   ) : (
                     visiblePosts.map((post) => (
                       <tr key={post.id}>
-                        <td>
-                          <span className="text-muted" style={{ fontSize: '0.85rem' }}>{post.id}</span>
+                        <td className="ps-4 font-mono">
+                          <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>#{post.id}</span>
                           {post.local && (
-                            <span className="badge bg-success-subtle text-success ms-1" style={{ fontSize: '0.7rem' }}>new</span>
+                            <span
+                              className="badge ms-1"
+                              style={{
+                                background: 'var(--pastel-emerald-bg)',
+                                color: 'var(--pastel-emerald-text)',
+                                border: '1px solid var(--pastel-emerald-border)',
+                                fontSize: '0.65rem',
+                              }}
+                            >
+                              new
+                            </span>
                           )}
                         </td>
-                        <td>{post.title}</td>
-                        <td className="text-truncate" style={{ maxWidth: '320px' }}>{post.body}</td>
-                        <td className="text-end">
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-primary me-2"
-                            onClick={() => handleEdit(post)}
-                            disabled={isBusy}
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            className="btn btn-sm btn-outline-danger"
-                            onClick={() => handleDelete(post.id)}
-                            disabled={isBusy}
-                          >
-                            Delete
-                          </button>
+                        <td className="fw-semibold" style={{ color: 'var(--text-primary)' }}>{post.title}</td>
+                        <td className="text-truncate" style={{ maxWidth: '280px', fontSize: '0.875rem', color: 'var(--text-secondary)' }}>{post.body}</td>
+                        <td className="text-end pe-4">
+                          <div className="d-inline-flex gap-2">
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-godly-outline px-3"
+                              onClick={() => handleEdit(post)}
+                              disabled={isBusy}
+                            >
+                              <i className="bi bi-pencil me-1"></i> Edit
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-sm px-3"
+                              onClick={() => handleDelete(post.id)}
+                              disabled={isBusy}
+                              style={{
+                                background: 'var(--pastel-rose-bg)',
+                                color: 'var(--pastel-rose-text)',
+                                border: '1px solid var(--pastel-rose-border)',
+                                borderRadius: '12px',
+                                fontSize: '0.85rem',
+                              }}
+                            >
+                              <i className="bi bi-trash me-1"></i> Delete
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -290,35 +338,41 @@ export default function PostsManager() {
               </table>
             </div>
 
-            {/* ── Footer ── */}
-            <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 mt-3">
-              <p className="text-muted mb-0 fst-italic" style={{ fontSize: '0.92rem' }}>
-                Showing {showingFrom}–{showingTo} of {totalPosts} posts · stored locally
+            {/* ── Table Footer & Pagination ── */}
+            <div className="p-3 p-md-4 border-top d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3" style={{ borderColor: 'var(--glass-border)' }}>
+              <p className="mb-0 font-mono" style={{ fontSize: '0.825rem', color: 'var(--text-secondary)' }}>
+                Showing <span className="fw-bold" style={{ color: 'var(--text-primary)' }}>{showingFrom}–{showingTo}</span> of <span className="fw-bold" style={{ color: 'var(--text-primary)' }}>{totalPosts}</span> posts · stored locally
               </p>
               <div className="d-flex flex-wrap gap-2">
                 <button
                   type="button"
-                  className="btn btn-outline-danger btn-sm"
+                  className="btn btn-sm px-3 font-mono"
                   onClick={handleBulkDelete}
                   disabled={isBusy || visiblePosts.length === 0}
+                  style={{
+                    background: 'var(--pastel-rose-bg)',
+                    color: 'var(--pastel-rose-text)',
+                    border: '1px solid var(--pastel-rose-border)',
+                    borderRadius: '12px',
+                  }}
                 >
-                  Delete Visible
+                  <i className="bi bi-trash-fill me-1"></i> Delete Visible
                 </button>
                 <div className="btn-group" role="group" aria-label="Posts pagination">
                   <button
                     type="button"
-                    className="btn btn-outline-secondary btn-sm"
+                    className="btn btn-godly-outline btn-sm px-3"
                     onClick={() => setPage((c) => Math.max(1, c - 1))}
                     disabled={page === 1 || isBusy}
                   >
                     Previous
                   </button>
-                  <button type="button" className="btn btn-outline-secondary btn-sm" disabled>
+                  <button type="button" className="btn btn-godly-outline btn-sm px-3 font-mono" style={{ color: 'var(--text-primary)' }} disabled>
                     Page {page} of {totalPages}
                   </button>
                   <button
                     type="button"
-                    className="btn btn-outline-secondary btn-sm"
+                    className="btn btn-godly-outline btn-sm px-3"
                     onClick={() => setPage((c) => Math.min(totalPages, c + 1))}
                     disabled={page === totalPages || isBusy}
                   >
